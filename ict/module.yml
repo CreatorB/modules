@@ -37,6 +37,7 @@ languages:
     choose_grade: Pilih kelas
     download: Unduh PDF
     download_all: Unduh PDF lengkap
+    all_grades: Lengkap, Kelas 7–12
     edit: Edit halaman ini
     previous: Sebelumnya
     next: Berikutnya
@@ -81,6 +82,7 @@ languages:
     choose_grade: Choose a grade
     download: Download PDF
     download_all: Download the complete PDF
+    all_grades: Complete, Grades 7–12
     edit: Edit this page
     previous: Previous
     next: Next

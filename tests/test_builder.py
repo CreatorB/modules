@@ -127,6 +127,9 @@ class SiteTest(unittest.TestCase):
             build_site(config, editions, ROOT / "ict", ROOT / "theme", out)
             pages = list(out.rglob("*.html"))
             self.assertEqual(len(pages), 1 + sum(1 + len(e.groups) + len(e.front) + len(e.chapters) for e in editions))
+            for home in ("index.html", "id/index.html", "en/index.html"):
+                links = set(re.findall(r'href="[^"]*pdf/([^"]+)" download', (out / home).read_text(encoding="utf-8")))
+                self.assertEqual(len(links), sum(1 + len(e.groups) for e in editions), home)
             names = {pdf_name(e.language, g) for e in editions for g in [None, *(g for g, _ in e.groups)]}
             for page in pages:
                 for link in re.findall(r'<[^<>]*(?:href|src)="([^"]+)"', page.read_text(encoding="utf-8")):

@@ -26,6 +26,18 @@ def _button(text, href, extra="", download=False):
     return f'<a class="button{extra}" href="{href}"{" download" if download else ""}>{text}</a>'
 
 
+def _downloads(editions, root):
+    out = ""
+    for edition in editions:
+        text = edition.text
+        links = _button(text["all_grades"], f"{root}pdf/{pdf_name(edition.language)}", " wide", True)
+        links += "".join(_button(f"{text['grade']} {grade}", f"{root}pdf/{pdf_name(edition.language, grade)}", " outline", True)
+                         for grade, _ in edition.groups)
+        out += (f'<section class="downloads" lang="{edition.language}"><h2>{text["download"]} · {text["name"]}</h2>'
+                f'<div class="choices">{links}</div></section>')
+    return out
+
+
 def _write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8", newline="\n")
@@ -35,6 +47,7 @@ class _EditionSite:
     def __init__(self, config, edition, editions, out, with_pdf):
         self.config, self.edition, self.text = config, edition, edition.text
         self.out, self.with_pdf = out, with_pdf
+        self.editions = [edition, *(e for e in editions if e is not edition)]
         self.others = [(e, self._paths(e)) for e in editions if e is not edition]
 
     @staticmethod
@@ -101,7 +114,8 @@ class _EditionSite:
         self.page("", text["title"],
                   f'<div class="hero"><h1>{text["title"]}</h1><p>{text["tagline"]}</p></div>'
                   f'<div class="actions">{self.download(text["download_all"], "../")}</div>{intro}'
-                  f'<h2>{text["choose_grade"]}</h2><ul class="list">{"".join(items)}</ul>')
+                  f'<h2>{text["choose_grade"]}</h2><ul class="list">{"".join(items)}</ul>'
+                  + (_downloads(self.editions, "../") if self.with_pdf else ""))
 
 
 def build_site(config, editions, root, theme, out, with_pdf=True):
@@ -114,6 +128,8 @@ def build_site(config, editions, root, theme, out, with_pdf=True):
         _EditionSite(config, edition, editions, out, with_pdf).build()
     cards = "".join(f'<div class="hero" lang="{e.language}"><h1>{e.text["title"]}</h1><p>{e.text["tagline"]}</p>'
                     f'<p><a class="button light" href="{e.language}/">{e.text["name"]}</a></p></div>' for e in editions)
+    if with_pdf:
+        cards += _downloads(editions, "./")
     footer = f'<a href="{config["repo"]}">GitHub</a>'
     title = editions[-1].text["title"]
     _write(out / "index.html", _html("en", title, "./", f'<a href="./">{title}</a>', cards, footer))

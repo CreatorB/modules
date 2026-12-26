@@ -51,6 +51,9 @@ pre.code { font: .85rem/1.5 "DejaVu Sans Mono", monospace; background: #f4f6f5; 
 .list a { display: flex; align-items: center; min-height: 44px; padding: 8px 4px; border-bottom: 1px solid var(--line); text-decoration: none; }
 .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); margin-top: 32px; padding-top: 16px; }
 footer { border-top: 1px solid var(--line); padding: 20px 16px; text-align: center; font-size: .875rem; color: #555; }
+.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.choices .button { justify-content: center; text-align: center; }
+.choices .wide { grid-column: 1 / -1; }
 .language { margin-left: auto; }
 .next { margin-left: auto; }
 .button.light { background: #fff; color: var(--dark); margin-top: 14px; }
