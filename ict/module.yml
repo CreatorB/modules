@@ -1,0 +1,93 @@
+author: Hasan B
+author_url: https://github.com/CreatorB
+repo: https://github.com/CreatorB/modules
+branch: main
+languages:
+  id:
+    name: Bahasa Indonesia
+    title: Modul TIK Santri
+    cover_title: MODUL TIK<br>SANTRI
+    subject: Teknologi Informasi dan Komunikasi
+    tagline: Kuat di fundamental, cerdas bersama AI
+    edition: Edisi 1 · 2026
+    book: Buku Materi
+    audience: Pegangan santri dan guru
+    compiled_by: Disusun oleh
+    complete: Edisi lengkap Kelas 7–12
+    complete_range: Kelas 7 SMP – Kelas 12 SMA
+    contents: Daftar Isi
+    contents_note: "★ Inti · ☆ Pengayaan (boleh dilewati bila jadwal terpotong) · ◆ Pendalaman (fundamental tahan zaman: diajarkan bila ada waktu, atau dipelajari mandiri saat libur/setelah lulus)."
+    grade: Kelas
+    chapter: Bab
+    chapters: bab
+    deepening: Pendalaman
+    deepenings: pendalaman
+    semesters: {1: Semester 1, 2: Semester 2, 3: Pendalaman}
+    status: {core: ★ Inti, enrichment: ☆ Pengayaan, deepening: ◆ Pendalaman (pilihan guru / belajar mandiri)}
+    combine_with: ⇄ Boleh digabung dengan Bab
+    strand: Pilar
+    theory: Teori (40')
+    theory_plan: 5' pembuka · 25' materi · 10' kuis kilat
+    practicum: Praktikum (40')
+    practicum_plan: 5' mengetik · 30' lembar praktikum · 5' simpan &amp; cek lisan
+    prerequisite: Prasyarat
+    sections: [Target Bab, "Adab: ", Ringkasan]
+    page: Hal.
+    introduction: Pendahuluan
+    choose_grade: Pilih kelas
+    download: Unduh PDF
+    download_all: Unduh PDF lengkap
+    edit: Edit halaman ini
+    previous: Sebelumnya
+    next: Berikutnya
+    grades:
+      7: {level: SMP 1, theme: Dasar dan Adab}
+      8: {level: SMP 2, theme: Produktivitas dan Logika}
+      9: {level: SMP 3, theme: Kreasi Digital}
+      10: {level: SMA 1, theme: Fondasi Teknis}
+      11: {level: SMA 2, theme: Membangun Solusi}
+      12: {level: SMA 3, theme: Capstone dan Masa Depan}
+  en:
+    name: English
+    title: ICT Module for Santri
+    cover_title: ICT MODULE<br>FOR SANTRI
+    subject: Information and Communication Technology
+    tagline: Strong in the fundamentals, smart with AI
+    edition: Edition 1 · 2026
+    book: Learning Book
+    audience: Handbook for santri and teachers
+    compiled_by: Compiled by
+    complete: Complete edition, Grades 7–12
+    complete_range: Grade 7 (Junior High) – Grade 12 (Senior High)
+    contents: Contents
+    contents_note: "★ Core · ☆ Enrichment (may be skipped when the schedule is cut short) · ◆ Deepening (future-proof fundamentals: taught when there is time, or self-studied during holidays/after graduation)."
+    grade: Grade
+    chapter: Chapter
+    chapters: chapters
+    deepening: Deepening
+    deepenings: deepening
+    semesters: {1: Semester 1, 2: Semester 2, 3: Deepening}
+    status: {core: ★ Core, enrichment: ☆ Enrichment, deepening: ◆ Deepening (teacher's choice / self-study)}
+    combine_with: ⇄ May be combined with Chapter
+    strand: Strand
+    theory: Theory (40')
+    theory_plan: 5' opening · 25' lesson · 10' quick quiz
+    practicum: Practicum (40')
+    practicum_plan: 5' typing · 30' practicum sheet · 5' save &amp; oral check
+    prerequisite: Prerequisite
+    sections: [Chapter Goals, "Adab: ", Summary]
+    page: Page
+    introduction: Introduction
+    choose_grade: Choose a grade
+    download: Download PDF
+    download_all: Download the complete PDF
+    edit: Edit this page
+    previous: Previous
+    next: Next
+    grades:
+      7: {level: Junior High 1, theme: Basics and Adab}
+      8: {level: Junior High 2, theme: Productivity and Logic}
+      9: {level: Junior High 3, theme: Digital Creation}
+      10: {level: Senior High 1, theme: Technical Foundations}
+      11: {level: Senior High 2, theme: Building Solutions}
+      12: {level: Senior High 3, theme: Capstone and the Future}
