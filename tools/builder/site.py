@@ -85,7 +85,7 @@ class _EditionSite:
             links += f'<a href="{crumb[1]}">{crumb[0]}</a>'
         for other, paths in self.others:
             target = path if path in paths else ""
-            links += (f'<a class="language" lang="{other.language}" hreflang="{other.language}" '
+            links += (f'<a class="language" lang="{other.language}" '
                       f'href="{root}{other.language}/{target}">{other.text["name"]}</a>')
         footer = (f'{text["edition"]} · {text["compiled_by"]} <a href="{self.config["author_url"]}">{self.config["author"]}</a>'
                   ' · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>')
