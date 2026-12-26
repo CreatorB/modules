@@ -66,7 +66,7 @@ class _EditionSite:
         links = f'<a href="{home or "./"}">{text["title"]}</a>'
         translated = [(other.language, f"{other.language}/{path}") for other, paths in self.others if path in paths or not path]
         alternates = [(language, url), *translated] if translated else []
-        if alternates and not path:
+        if alternates:
             alternates.append(("x-default", ""))
         self.pages.append((url, alternates))
         trail = [(text["title"], f"{self.site}{language}/")]
