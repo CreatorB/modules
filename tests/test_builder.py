@@ -1,8 +1,10 @@
+import json
 import re
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -112,6 +114,37 @@ class SiteTest(unittest.TestCase):
             build_site(config, editions, ROOT / "ict", ROOT / "theme", Path(folder))
             page = Path(folder) / "id" / removed.path.parent.name / removed.slug / "index.html"
             self.assertIn('href="../../../en/"', page.read_text(encoding="utf-8"))
+
+    def test_search_metadata(self):
+        config, editions = load_module(ROOT / "ict")
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            build_site(config, editions, ROOT / "ict", ROOT / "theme", out)
+            listed = {}
+            names = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
+            for url in ElementTree.parse(out / "sitemap.xml").getroot().findall("s:url", names):
+                listed[url.find("s:loc", names).text] = {(x.get("hreflang"), x.get("href")) for x in url.findall("x:link", names)}
+            titles, descriptions = set(), set()
+            for page in out.rglob("*.html"):
+                source = page.read_text(encoding="utf-8")
+                url = config["site"] + page.parent.relative_to(out).as_posix().removeprefix(".")
+                url = url if url.endswith("/") else url + "/"
+                with self.subTest(url):
+                    self.assertEqual(re.findall('rel="canonical" href="([^"]+)"', source), [url])
+                    links = set(re.findall('rel="alternate" hreflang="([^"]+)" href="([^"]+)"', source))
+                    self.assertEqual(links, listed[url])
+                    for language, target in links - {("x-default", config["site"])}:
+                        self.assertIn(url, {config["site"]} | {href for _, href in listed[target]}, language)
+                    self.assertEqual(source.count("<h1"), 1)
+                    graph = json.loads(re.search(r'ld\+json">(.*?)</script>', source, re.S).group(1))["@graph"]
+                    self.assertEqual(graph[0]["url"], url)
+                    description = re.search('name="description" content="([^"]+)"', source).group(1)
+                    self.assertGreater(len(description), 50)
+                    titles.add(re.search("<title>(.*?)</title>", source).group(1))
+                    descriptions.add(description)
+            count = len(list(out.rglob("*.html")))
+            self.assertEqual((len(titles), len(descriptions)), (count, count))
+            self.assertEqual(len(listed), count + sum(1 + len(e.groups) for e in editions))
 
     def test_config_rejects_scripts(self):
         with tempfile.TemporaryDirectory() as folder:

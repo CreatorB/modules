@@ -179,7 +179,7 @@ def _load_config(path):
         config = _clean_config(config)
     except ContentError as error:
         raise ContentError(f"{path}: {error}") from error
-    for key in ("author_url", "repo"):
+    for key in ("author_url", "repo", "site"):
         if not LINK.fullmatch(str(config.get(key))):
             raise ContentError(f"{path}: '{key}' must be an https link")
     return config

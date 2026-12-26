@@ -79,7 +79,7 @@ def _document(config, edition, groups, pages, root, theme):
     base = theme.resolve().as_uri()
     foot = f"{text['title']} · {text['book']} · {config['author']} ({config['author_url']})"
     return (f'<!DOCTYPE html><html lang="{edition.language}"><head><meta charset="utf-8">'
-            f'<title>{text["title"]} - {text["book"]}</title>'
+            f'<title>{text["title"]} - {text["book"]} - {label}</title>'
             f'<link rel="stylesheet" href="{base}/font.css"><link rel="stylesheet" href="{base}/print.css">'
             f'<style>:root {{ --foot: "{foot}"; --page: "{text["page"]} "; }}</style></head><body>{body}</body></html>')
 

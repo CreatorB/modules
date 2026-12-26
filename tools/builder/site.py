@@ -1,7 +1,8 @@
 import re
 import shutil
-from html import escape, unescape
+from html import escape
 
+from . import seo
 from .safe_html import locate_images
 
 
@@ -9,17 +10,14 @@ def pdf_name(language, grade=None):
     return f"ict-module-{language}-{'complete' if grade is None else f'grade-{grade:02d}'}.pdf"
 
 
-def _html(language, title, root, header, body, footer):
+def _html(language, title, root, header, body, footer, meta):
     return f'''<!DOCTYPE html>
 <html lang="{language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)}</title><link rel="icon" href="data:,">
+<title>{escape(title)}</title><link rel="icon" href="{root}assets/icon.svg" type="image/svg+xml">
+{meta}
 <link rel="stylesheet" href="{root}assets/font.css"><link rel="stylesheet" href="{root}assets/web.css"></head>
 <body><header class="topbar"><nav>{header}</nav></header><main>{body}</main><footer>{footer}</footer></body></html>
 '''
-
-
-def _plain(text):
-    return unescape(re.sub("<[^>]+>", "", text))
 
 
 def _button(text, href, extra="", download=False):
@@ -48,6 +46,8 @@ class _EditionSite:
         self.config, self.edition, self.text = config, edition, edition.text
         self.out, self.with_pdf = out, with_pdf
         self.editions = [edition, *(e for e in editions if e is not edition)]
+        self.site, self.pages = config["site"], []
+        self.image = f"assets/cover-{edition.language}.png"
         self.others = [(e, self._paths(e)) for e in editions if e is not edition]
 
     @staticmethod
@@ -58,10 +58,29 @@ class _EditionSite:
             pages |= {f"grade-{grade:02d}/{c.slug}/" for c in chapters}
         return pages
 
-    def page(self, path, title, body, crumb=None):
+    def page(self, path, title, description, body, crumb=None, data=None):
         text, home = self.text, "../" * path.count("/")
         root = home + "../"
+        language = self.edition.language
+        url = f"{language}/{path}"
         links = f'<a href="{home or "./"}">{text["title"]}</a>'
+        translated = [(other.language, f"{other.language}/{path}") for other, paths in self.others if path in paths or not path]
+        alternates = [(language, url), *translated] if translated else []
+        if alternates and not path:
+            alternates.append(("x-default", ""))
+        self.pages.append((url, alternates))
+        trail = [(text["title"], f"{self.site}{language}/")]
+        if crumb:
+            trail.append((crumb[0], f"{self.site}{language}/{path.split('/')[0]}/"))
+        if path:
+            trail.append((seo.plain(title), self.site + url))
+        description = seo.shorten(description)
+        graph = [seo.resource(self.config, language, seo.plain(title), description, self.site + url,
+                              self.site + self.image, **(data or {}))]
+        if len(trail) > 1:
+            graph.append(seo.breadcrumbs(trail))
+        meta = seo.head(self.site, language, seo.plain(title), description, url, alternates, self.image, graph,
+                        "article" if path else "book")
         if crumb:
             links += f'<a href="{crumb[1]}">{crumb[0]}</a>'
         for other, paths in self.others:
@@ -70,14 +89,18 @@ class _EditionSite:
                       f'href="{root}{other.language}/{target}">{other.text["name"]}</a>')
         footer = (f'{text["edition"]} · {text["compiled_by"]} <a href="{self.config["author_url"]}">{self.config["author"]}</a>'
                   ' · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>')
-        name = f"{_plain(title)} - {text['title']}" if title != text["title"] else title
-        _write(self.out / self.edition.language / path / "index.html",
-               _html(self.edition.language, name, root, links, body, footer))
+        _write(self.out / language / path / "index.html", _html(language, seo.plain(title), root, links, body, footer, meta))
+
+    def school(self, grade):
+        return self.text["grades"][grade]["level"].rsplit(" ", 1)[0]
+
+    def collection(self):
+        return {"isPartOf": {"@type": "Book", "@id": f"{self.site}{self.edition.language}/", "name": self.text["title"]}}
 
     def download(self, text, root, grade=None):
         return _button(text, f"{root}pdf/{pdf_name(self.edition.language, grade)}", download=True) if self.with_pdf else ""
 
-    def article(self, path, page, body, siblings, crumb=None, extra=""):
+    def article(self, path, page, title, description, body, siblings, crumb=None, extra="", data=None):
         source = f"ict/{self.edition.language}/{path.split('/')[0]}/{page.path.name}"
         index = siblings.index(page)
         pager = ""
@@ -89,12 +112,12 @@ class _EditionSite:
         body = locate_images(body, "../../../images")
         body += ('<div class="actions">' + _button(self.text["edit"], f"{self.config['repo']}/edit/{self.config['branch']}/{source}", " outline")
                  + extra + "</div>" + (f'<div class="pager">{pager}</div>' if pager else ""))
-        self.page(path, page.title, body, crumb)
+        self.page(path, title, description, body, crumb, {**self.collection(), **(data or {})})
 
     def build(self):
         text, items = self.text, []
         for page in self.edition.front:
-            self.article(f"front/{page.slug}/", page, f"<h1>{page.title}</h1>{page.body}", self.edition.front)
+            self.article(f"front/{page.slug}/", page, f"{page.title} - {text['title']}", seo.summary(page.body), f"<h1>{page.title}</h1>{page.body}", self.edition.front)
         for grade, chapters in self.edition.groups:
             info, name, folder = text["grades"][grade], f"{text['grade']} {grade}", f"grade-{grade:02d}"
             label = f"{text['download']} {name}"
@@ -103,33 +126,55 @@ class _EditionSite:
             for number, semester in text["semesters"].items():
                 rows = "".join(f'<li><a href="{c.slug}/">{c.listing}</a></li>' for c in chapters if c.semester == number)
                 lists += f'<h2>{semester}</h2><ul class="list">{rows}</ul>' if rows else ""
-            self.page(f"{folder}/", f"{name} · {info['theme']}",
+            level = {"educationalLevel": f"{name}, {self.school(grade)}"}
+            values = {"module": text["short_title"], "grade": grade, "school": self.school(grade), "theme": info["theme"],
+                      "count": len(chapters), "topics": ", ".join(seo.plain(c.title) for c in chapters)}
+            self.page(f"{folder}/", text["grade_title"].format(**values), text["grade_description"].format(**values),
                       f'<div class="kicker">{info["level"]}</div><h1>{name} · {info["theme"]}</h1>'
-                      f'<div class="actions">{self.download(label, "../../", grade)}</div>{lists}')
+                      f'<div class="actions">{self.download(label, "../../", grade)}</div>{lists}',
+                      data={**self.collection(), **level})
             for chapter in chapters:
-                self.article(f"{folder}/{chapter.slug}/", chapter, chapter.header() + chapter.body, chapters,
-                             (name, "../"), self.download(label, "../../../", grade))
+                self.article(f"{folder}/{chapter.slug}/", chapter,
+                             f"{chapter.title} - {text['short_title']} {name} {self.school(grade)}",
+                             f"{text['short_title']} {name}, {chapter.label}. {seo.summary(chapter.body)}",
+                             chapter.header() + chapter.body, chapters, (name, "../"),
+                             self.download(label, "../../../", grade), {**level, "teaches": seo.plain(chapter.title)})
         front = "".join(f'<li><a href="front/{p.slug}/">{p.title}</a></li>' for p in self.edition.front)
         intro = f'<h2>{text["introduction"]}</h2><ul class="list">{front}</ul>' if front else ""
-        self.page("", text["title"],
+        self.page("", text["page_title"], text["description"],
                   f'<div class="hero"><h1>{text["title"]}</h1><p>{text["tagline"]}</p></div>'
+                  f'<p>{text["description"]}</p>'
                   f'<div class="actions">{self.download(text["download_all"], "../")}</div>{intro}'
                   f'<h2>{text["choose_grade"]}</h2><ul class="list">{"".join(items)}</ul>'
-                  + (_downloads(self.editions, "../") if self.with_pdf else ""))
+                  + (_downloads(self.editions, "../") if self.with_pdf else ""), data={"@type": "Book"})
 
 
 def build_site(config, editions, root, theme, out, with_pdf=True):
+    home_links = [*((e.language, f"{e.language}/") for e in editions), ("x-default", "")]
     if (root / "images").is_dir():
         shutil.copytree(root / "images", out / "images", dirs_exist_ok=True)
     shutil.copytree(theme / "font", out / "assets" / "font", dirs_exist_ok=True)
-    for name in ("font.css", "web.css"):
+    for name in ("font.css", "web.css", "icon.svg", *(f"cover-{e.language}.png" for e in editions)):
         shutil.copy(theme / name, out / "assets" / name)
+    pages, files = [("", home_links)], []
     for edition in editions:
-        _EditionSite(config, edition, editions, out, with_pdf).build()
-    cards = "".join(f'<div class="hero" lang="{e.language}"><h1>{e.text["title"]}</h1><p>{e.text["tagline"]}</p>'
+        site = _EditionSite(config, edition, editions, out, with_pdf)
+        site.build()
+        pages += site.pages
+        if with_pdf:
+            files += [f"pdf/{pdf_name(edition.language, grade)}" for grade in [None, *(g for g, _ in edition.groups)]]
+    cards = f"<h1>{' / '.join(e.text['title'] for e in editions)}</h1>"
+    cards += "".join(f'<div class="hero" lang="{e.language}"><h2>{e.text["title"]}</h2><p>{e.text["description"]}</p>'
                     f'<p><a class="button light" href="{e.language}/">{e.text["name"]}</a></p></div>' for e in editions)
     if with_pdf:
         cards += _downloads(editions, "./")
     footer = f'<a href="{config["repo"]}">GitHub</a>'
     title = editions[-1].text["title"]
-    _write(out / "index.html", _html("en", title, "./", f'<a href="./">{title}</a>', cards, footer))
+    name, description = " / ".join(e.text["title"] for e in editions), seo.shorten(config["description"])
+    meta = seo.head(config["site"], "en", name, description, "", home_links, "assets/cover-en.png",
+                    [{"@type": "CollectionPage", "@id": config["site"], "url": config["site"], "name": name,
+                      "description": description, "inLanguage": [e.language for e in editions],
+                      "hasPart": [{"@type": "Book", "@id": f"{config['site']}{e.language}/", "name": e.text["title"]} for e in editions]}],
+                    "website")
+    _write(out / "sitemap.xml", seo.sitemap(config["site"], pages, files))
+    _write(out / "index.html", _html("en", f"{name} | Grades 7-12, PDF", "./", f'<a href="./">{title}</a>', cards, footer, meta))

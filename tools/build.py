@@ -10,7 +10,7 @@ from builder.pdf import build_pdfs
 from builder.site import build_site
 
 ROOT = Path(__file__).resolve().parent.parent
-REDIRECT = '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Modules</title><meta http-equiv="refresh" content="0; url=ict/"><a href="ict/">ICT Module</a></html>\n'
+REDIRECT = '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>ICT Module for Santri</title><link rel="canonical" href="https://creatorbe.github.io/modules/ict/"><meta http-equiv="refresh" content="0; url=ict/"><a href="ict/">ICT Module</a></html>\n'
 
 
 def main():

@@ -1,11 +1,18 @@
 author: Hasan B
 author_url: https://github.com/CreatorB
 repo: https://github.com/CreatorB/modules
+site: https://creatorbe.github.io/modules/ict/
+description: Modul TIK Santri / ICT Module for Santri. Free ICT lessons for Grades 7-12 in Indonesian and English, to read online or download as PDF.
 branch: main
 languages:
   id:
     name: Bahasa Indonesia
     title: Modul TIK Santri
+    short_title: Modul TIK
+    page_title: Modul TIK Kelas 7-12 SMP dan SMA, PDF Gratis | Modul TIK Santri
+    description: Modul TIK gratis untuk kelas 7 sampai 12 SMP dan SMA, untuk santri dan sekolah umum. 129 bab tentang komputer, Office, desain, coding, AI, dan keamanan digital. Baca online atau unduh PDF.
+    grade_title: "{module} Kelas {grade} {school}: {theme} (PDF)"
+    grade_description: "Modul TIK kelas {grade} {school} gratis, {count} bab: {topics}."
     cover_title: MODUL TIK<br>SANTRI
     subject: Teknologi Informasi dan Komunikasi
     tagline: Kuat di fundamental, cerdas bersama AI
@@ -51,6 +58,11 @@ languages:
   en:
     name: English
     title: ICT Module for Santri
+    short_title: ICT Module
+    page_title: Free ICT Module for Grades 7-12, Read Online or PDF | ICT Module for Santri
+    description: Free ICT textbook for Grades 7 to 12, for Islamic boarding schools and any junior or senior high school. 129 chapters on computers, office work, design, coding, AI, and digital safety. Read online or download the PDF.
+    grade_title: "{module} Grade {grade} {school}: {theme} (PDF)"
+    grade_description: "Free ICT module for Grade {grade} {school}, {count} chapters: {topics}."
     cover_title: ICT MODULE<br>FOR SANTRI
     subject: Information and Communication Technology
     tagline: Strong in the fundamentals, smart with AI

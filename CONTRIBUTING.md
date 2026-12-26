@@ -34,6 +34,9 @@ strand: Computer Basics
 - `status`: `core`, `enrichment`, or `deepening`.
 - Optional: `combine_with`, `prerequisite`, `theory`, `practicum`.
 
+Search metadata (page title, description, canonical link, language links, and `sitemap.xml`) is generated from the
+chapter title and its learning goals, so keep both specific.
+
 ## Adding an image
 
 Save a PNG, JPG, or WebP file in `ict/images/`, then write `![Inside a computer case](images/lab-cpu.png)`. Only add images you made or are allowed to share.
