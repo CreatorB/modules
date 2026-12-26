@@ -1,5 +1,6 @@
 import re
 import shutil
+import subprocess
 from html import escape
 
 from . import seo
@@ -149,6 +150,26 @@ class _EditionSite:
                   + (_downloads(self.editions, "../") if self.with_pdf else ""), data={"@type": "Book"})
 
 
+def _last_modified(root):
+    dates = {}
+    try:
+        result = subprocess.run(["git", "log", "--name-only", "--format=%cI", "--", "ict"],
+                                cwd=root.parent, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return dates
+    stamp = ""
+    for line in result.stdout.splitlines():
+        if not line.strip():
+            continue
+        if line.startswith("ict/"):
+            name = line.strip()
+            if name not in dates:
+                dates[name] = stamp
+        else:
+            stamp = line.strip()
+    return dates
+
+
 def build_site(config, editions, root, theme, out, with_pdf=True):
     home_links = [*((e.language, f"{e.language}/") for e in editions), ("x-default", "")]
     if (root / "images").is_dir():
@@ -176,5 +197,12 @@ def build_site(config, editions, root, theme, out, with_pdf=True):
                       "description": description, "inLanguage": [e.language for e in editions],
                       "hasPart": [{"@type": "Book", "@id": f"{config['site']}{e.language}/", "name": e.text["title"]} for e in editions]}],
                     "website")
-    _write(out / "sitemap.xml", seo.sitemap(config["site"], pages, files))
+    modified = _last_modified(root)
+    stamps = {}
+    for path, _ in pages:
+        name = f"ict/{path.rstrip('/')}.md" if path else "ict/module.yml"
+        stamp = modified.get(name, "")
+        if stamp:
+            stamps[path] = stamp
+    _write(out / "sitemap.xml", seo.sitemap(config["site"], pages, files, stamps))
     _write(out / "index.html", _html("en", f"{name} | Grades 7-12, PDF", "./", f'<a href="./">{title}</a>', cards, footer, meta))

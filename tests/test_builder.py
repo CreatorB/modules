@@ -142,6 +142,8 @@ class SiteTest(unittest.TestCase):
                     self.assertGreater(len(description), 50)
                     titles.add(re.search("<title>(.*?)</title>", source).group(1))
                     descriptions.add(description)
+            stamps = [u.find("s:lastmod", names) for u in ElementTree.parse(out / "sitemap.xml").getroot().findall("s:url", names)]
+            self.assertTrue(any(s is not None for s in stamps), "sitemap has no lastmod")
             count = len(list(out.rglob("*.html")))
             self.assertEqual((len(titles), len(descriptions)), (count, count))
             self.assertEqual(len(listed), count + sum(1 + len(e.groups) for e in editions))

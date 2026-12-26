@@ -50,11 +50,14 @@ def breadcrumbs(items):
         {"@type": "ListItem", "position": number, "name": name, "item": url} for number, (name, url) in enumerate(items, 1)]}
 
 
-def sitemap(site, pages, files):
+def sitemap(site, pages, files, modified=None):
+    modified = modified or {}
     rows = []
     for path, alternates in pages:
         links = "".join(f'<xhtml:link rel="alternate" hreflang="{code}" href="{site}{target}"/>' for code, target in alternates)
-        rows.append(f"<url><loc>{site}{path}</loc>{links}</url>")
+        stamp = modified.get(path, "")
+        lastmod = f"<lastmod>{stamp}</lastmod>" if stamp else ""
+        rows.append(f"<url><loc>{site}{path}</loc>{lastmod}{links}</url>")
     rows += [f"<url><loc>{site}{path}</loc></url>" for path in files]
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(rows) + "\n</urlset>\n")
