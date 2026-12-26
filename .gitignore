@@ -1,0 +1,7 @@
+dist/
+dist-new/
+__pycache__/
+*.pyc
+desktop.ini
+.DS_Store
+Thumbs.db
